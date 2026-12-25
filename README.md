@@ -71,13 +71,13 @@ The fixture Playwright tests mock API responses. The separate full-stack suite s
 
 ## Deployment
 
-The app is deployed with the backend on Render, the frontend on Netlify, and the database on TiDB Cloud. Live frontend: https://job-portal-campus-placement-internshi.netlify.app
+The current live frontend is https://job-portal-campus-placement-internshi.netlify.app. For a separate free Render deployment of both the backend and frontend, use the root `render.yaml` Blueprint. Both services are pinned to this GitHub repository's `main` branch; the frontend builds from `frontend/`, while the API builds from the repository root. It expects an existing TiDB Cloud MySQL-compatible database and Render secrets; it does not provision a database. Render Free services sleep when idle, and backend resume uploads are ephemeral and can be lost. Do not use the free setup for data that must persist.
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Render, Netlify, and TiDB Cloud preparation and deployment sequence, including disposable local MySQL testing.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Render Blueprint setup, production database migration gate, required secrets, and smoke checks.
 
 ## Current readiness
 
-The app is deployed on Render, Netlify, and TiDB Cloud. The live site starts with no sample data; demo accounts are available only by running the demo profile locally. Current Flyway files V1–V4 were modified during earlier development. Although source Git history is available, the deployed database's applied migration history and schema remain unknown, so its original checksums and compatibility cannot be established from the current worktree alone. Phase 8 verified fresh V1–V5 migration and a synthetic V2-to-V5 upgrade on disposable MySQL 8.0.41, but that cannot establish compatibility with an unknown deployed history. No database outside that disposable instance was accessed. Mailjet sender/API setup, instance-local rate limiting, and browser-local token storage remain operational/security considerations. **Production readiness is not established.** See [PROJECT_AUDIT.md](PROJECT_AUDIT.md) for evidence and owner actions.
+The live frontend URL above is associated with the existing deployment. The Render workspace currently contains services linked to the separate `tarunkumar-dev001/Campus-Placement-System` repository, not this repository; its backend runs Python. This repository's Render Blueprint defines a separate Java API and React frontend, but it has not yet been deployed. The target database's applied Flyway history and schema remain unknown, so compatibility cannot be established from the current worktree alone. Phase 8 verified fresh V1–V5 migration and a synthetic V2-to-V5 upgrade on disposable MySQL 8.0.41, but that cannot establish compatibility with an unknown deployed history. No database outside that disposable instance was accessed. Mailjet sender/API setup, instance-local rate limiting, browser-local token storage, and ephemeral free-tier resume storage remain operational/security considerations. **Production readiness is not established.** See [PROJECT_AUDIT.md](PROJECT_AUDIT.md) for evidence and owner actions.
 
 ## License
 

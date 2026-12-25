@@ -1,6 +1,6 @@
-# Deployment preparation: Render, Netlify, and TiDB Cloud
+# Deployment preparation: Render and TiDB Cloud
 
-This guide describes configuration only. No external service has been changed and no deployment has been run. Before any deployment, resolve the historical Flyway baseline and complete provider setup listed below.
+The root `render.yaml` defines a free Render Docker web service for the API and a free Render static site for the frontend. Both explicitly use `tarunkumar-dev001/job-portal-campus-placement-internship-tracker` on `main`; only the frontend service sets `rootDir: frontend`. Blueprint configuration does not create or configure TiDB Cloud, upload the database TLS truststore secret file, or establish that an existing database is safe to migrate. Complete the checks below before connecting a production database. No external service has been changed by this repository preparation.
 
 ## Configuration names used by the application
 
@@ -65,9 +65,9 @@ The demo guard permits seeding only with the approved in-memory H2 datasource an
 
 | Variable | Required | Purpose |
 |---|---:|---|
-| `VITE_API_BASE_URL` | For split hosting | Full API base URL, e.g. `https://<render-service>.onrender.com/api`. |
+| `VITE_API_BASE_URL` | Yes | Full API base URL, e.g. `https://<render-api-service>.onrender.com/api`. |
 
-Vite embeds this value at build time. Configure it before the Netlify build; changing it afterward requires a new build.
+Vite embeds this value at build time. Configure it before the Render static-site build; changing it afterward requires a new build.
 
 ## Safe prerequisites
 
@@ -124,16 +124,13 @@ The `prod` profile configures Connector/J with `sslMode=VERIFY_IDENTITY`, the PK
 
 ## Render backend
 
-Use the repository root as the service root and Render's Docker runtime. Configure:
+The `careerconnect-job-portal-api` service in `render.yaml` uses the repository root and Render's Docker runtime. Its health check is `/api/health`, and it sets `SPRING_PROFILES_ACTIVE=prod` and `JPA_DDL_AUTO=validate`. The Blueprint prompts for database, email, CORS, and frontend URL settings; enter their values in Render, not in source control.
 
-- Dockerfile path: `./Dockerfile`
-- Image build runs `mvn -B -DskipTests package` in the build stage.
-- Container start command: use the Dockerfile entrypoint; do not override it with a direct Java command.
-- Health check path: `/api/health`
-- Runtime: Java 21
-- Environment variables: the backend variables above, including `SPRING_PROFILES_ACTIVE=prod`.
-- Render Free does not support persistent disks; uploaded files on the local filesystem can be lost when the service restarts, redeploys, or spins down. Use external persistent storage for resumes or a Render plan with disk support.
-- Configure `CORS_ALLOWED_ORIGINS` to the exact Netlify site origin.
+- The Dockerfile build runs `mvn -B -DskipTests package`; keep its entrypoint as-is.
+- Render Free web services sleep when idle and have an ephemeral filesystem. The Blueprint stores resumes under `/tmp/careerconnect-resumes`; uploaded files can be lost when the service restarts, redeploys, or spins down. This free setup is for testing/demo use, not reliable production storage.
+- Add the Render Secret File `tidb-cloud-truststore.p12.b64` to the API service. Its contents must be the Base64 encoding of the verified PKCS#12 truststore; never commit or share the contents. The Docker entrypoint decodes it at startup.
+- The Render API service still needs a reachable TiDB Cloud database and the production secrets described above.
+- Configure `CORS_ALLOWED_ORIGINS` to the exact Render frontend origin, including `https://` and no trailing slash.
 
 The health endpoint runs `SELECT 1`; it returns success only when the database is reachable. Flyway runs on startup and Hibernate validates the schema.
 
@@ -219,30 +216,28 @@ Configure these names in the Render backend environment without copying their va
 
 Do not proceed if any confirmation is missing. This runbook and the disposable TiDB v8.5.3 test results do not prove production database state or authorize a production migration.
 
-## Netlify frontend
+## Render frontend
 
-- Base directory: `frontend`
-- Build command: `npm ci && npm run build`
-- Publish directory: `dist`
-- Set `VITE_API_BASE_URL=https://<render-service>.onrender.com/api`
-- Configure the production site domain first, then set the identical origin in backend `CORS_ALLOWED_ORIGINS`.
-- SPA routing fallback is supplied by `frontend/public/_redirects`.
+- The `careerconnect-job-portal-frontend` static site in `render.yaml` uses `frontend` as its root, runs `npm ci && npm run build`, and publishes `dist`.
+- The Blueprint adds a catch-all rewrite to `/index.html` for React Router and basic security response headers.
+- Set `VITE_API_BASE_URL` to the deployed API origin plus `/api`, for example `https://<render-api-service>.onrender.com/api`.
+- Set `CORS_ALLOWED_ORIGINS` on the API to the exact frontend origin, for example `https://<render-frontend-service>.onrender.com`. If using a custom domain, update CORS and both email URLs to that domain and rebuild the frontend if the API URL changes.
 
 ## Migration and deployment order
 
 1. Review/backup the database and establish the Flyway version/checksum baseline.
 2. Create a least-privilege TiDB Cloud application user; download the CA and validate TLS in a disposable test.
-3. Configure the Render backend secret/environment variables. For resume persistence, configure a paid Render persistent disk or external storage; Render Free filesystem uploads are ephemeral and may be lost on restart, redeploy, or spin-down. Do not point the service at an existing database until the migration plan is approved.
+3. Configure the Render backend secret/environment variables and add the TLS truststore Secret File. The free Blueprint stores resumes on ephemeral local storage; do not use it for real user data that must persist. Do not point the service at an existing database until the migration plan is approved.
 4. Apply migrations to a fresh/disposable database first, then review the upgrade path. On production, take a backup and run the reviewed forward migration during an approved maintenance window.
 5. Deploy the backend and verify `/api/health`, migration history, and application logs contain no secrets.
-6. Build/deploy Netlify with `VITE_API_BASE_URL`, set the exact CORS origin, and verify login/role workflows using synthetic test accounts.
+6. Deploy the Render Blueprint, add the API Secret File, set the exact API/frontend URLs and CORS origin, and verify login/role workflows using synthetic test accounts.
 
 ## Post-deployment smoke checks
 
 - `GET https://<render-service>.onrender.com/api/health` returns `200` and `{"status":"UP"}`.
-- Browser network requests target the configured API origin; CORS allows only the intended Netlify origin.
+- Browser network requests target the configured API origin; CORS allows only the intended Render frontend origin.
 - Test login, refresh rotation, logout, disabled-account rejection, and one workflow for each role with synthetic accounts.
-- Verify resume upload/download ownership and TLS certificate verification. Verify persistence across a service restart only when a paid Render persistent disk or external storage is configured; Render Free filesystem uploads are ephemeral.
+- Verify synthetic resume upload/download ownership and TLS certificate verification. Do not store real resumes on this free deployment: uploaded files may disappear after restart, redeploy, or spin-down.
 - Confirm Flyway schema history and inspect logs for credentials, JWTs, refresh/reset/verification tokens, and personal data.
 
 ## Not yet production-ready
@@ -251,6 +246,7 @@ Do not proceed if any confirmation is missing. This runbook and the disposable T
 - The original deployed database history/schema and any persistent database status are unknown. Synthetic upgrade schemas cannot establish compatibility with a previously deployed checksum; the actual production history must be reviewed safely before an upgrade.
 - Mailjet HTTPS delivery is implemented but has only been verified with mock HTTP responses; the project owner must provision API credentials and authorize the sender before use.
 - `AuthContext` persists bearer and refresh tokens in `localStorage`; this exposes tokens to successful same-origin script injection. An HttpOnly-cookie design requires deliberate CSRF/CORS changes and has not been implemented.
-- Render/Netlify/TiDB Cloud commands, TLS truststore handling, resume storage, and health check have not been exercised on those services.
+- - The new Render Blueprint has not been deployed. The currently visible Render services are linked to the separate `tarunkumar-dev001/Campus-Placement-System` repository; leave them untouched when creating services for this repository. Render/TiDB Cloud connectivity, TLS truststore handling, free-tier sleep behavior, and the health check must be verified after the user configures provider resources.
+- Render Free resume uploads are ephemeral and can be lost. Do not use this setup for real student or recruiter data that must persist.
 - The `prod` Spring profile intentionally fails startup until Mailjet credentials, sender, and HTTPS frontend URL configuration is supplied.
 - Local non-`prod` startup has no default email sender. Requests for an existing account fail explicitly with a generic 503 unless an email sink is supplied (the isolated E2E profile supplies a synthetic test mailbox).
