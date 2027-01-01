@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerConnect · Interactive Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172342;font:15px/1.5 system-ui,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5c7cfa;outline-offset:2px}.top{background:#fff;border-bottom:1px solid #dce2ee;display:flex;align-items:center;justify-content:space-between;padding:15px 5%;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:750;letter-spacing:-.8px}.mark{background:#3449aa;color:white;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px}.badge{background:#e9edff;color:#3449aa;border-radius:30px;padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap}.wrap{max-width:1250px;margin:auto;padding:30px 5%}.hero{background:linear-gradient(120deg,#182858,#384eb2 65%,#167e88);color:white;border-radius:22px;padding:clamp(24px,5vw,58px);position:relative;overflow:hidden}.hero:after{content:'';position:absolute;width:270px;height:270px;border:1px solid #ffffff38;border-radius:50%;right:-45px;top:-90px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 70px #ffffff0b;pointer-events:none}.eyebrow{text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:1.8px}.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-2px;margin:12px 0}.hero p{max-width:680px;color:#e1e8ff;font-size:17px;margin:0}.section{margin:28px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h2,h3,p{margin-top:0}h2{font-size:24px;letter-spacing:-.7px;margin-bottom:0}h3{font-size:17px;margin-bottom:6px}.muted{color:#5e6b84;font-size:14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card,.panel{background:white;border:1px solid #dce2ee;border-radius:16px;padding:19px;box-shadow:0 3px 12px #23396b08}.role{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;transition:transform .15s,border-color .15s}.role:hover{transform:translateY(-3px);border-color:#788bea}.icon{width:42px;height:42px;border-radius:12px;background:#e9edff;color:#3449aa;display:grid;place-items:center;font-weight:800;font-size:18px}.role:nth-child(2) .icon{background:#e0f4ee;color:#08765d}.role:nth-child(3) .icon{background:#fff1da;color:#9a5700}.role:nth-child(4) .icon{background:#f2e7ff;color:#7141a5}.primary,.secondary{border:0;border-radius:9px;padding:9px 14px;font-weight:650}.primary{background:#3449aa;color:white}.secondary{background:#e9edff;color:#3449aa}.role .primary{margin-top:auto}.workspace{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;margin-top:26px}.side{display:flex;flex-direction:column;gap:7px}.side button{text-align:left;border:1px solid #dce2ee;background:white;padding:10px 12px;border-radius:10px;color:#263458}.side button.active{background:#3449aa;color:white;border-color:#3449aa}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat{background:#eef1ff;border-radius:12px;padding:13px}.stat strong{display:block;font-size:28px;letter-spacing:-1px;color:#3449aa}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{border:1px solid #dce2ee;background:white;color:#3449aa;border-radius:20px;padding:7px 13px}.tabs button.active{background:#3449aa;color:white}.row{border-top:1px solid #e2e7f0;padding:13px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}.row p{margin:2px 0}.rows{margin-top:12px}.tag{font-size:12px;font-weight:650;color:#256a58;background:#e1f3ed;border-radius:20px;padding:4px 9px;display:inline-block}.form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.form input,.form select{border:1px solid #c9d3e4;padding:9px;border-radius:8px;min-width:120px;flex:1}.notice{border:1px solid #d8dfef;background:#fff;border-radius:12px;padding:12px 16px;margin-top:20px;color:#52617a;font-size:13px}.hidden{display:none!important}.empty{padding:16px;color:#5e6b84}.footer{margin:24px 0;color:#66728a;font-size:12px}.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}}@media(max-width:480px){.grid,.stats{grid-template-columns:1fr}.top{padding:12px 4%}.brand{font-size:18px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">CC</span>CareerConnect</div><div class="right"><a class="secondary" href="/" style="text-decoration:none">Return to portal</a><span class="badge">Interactive demo</span></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Campus placement platform</div><h1>Explore the hiring journey.</h1><p>Discover how students, recruiters, placement officers and administrators experience the portal through fictional data.</p></section>
+<section id="welcome"><div class="section"><h2>Choose a demo role</h2><span class="muted">One-click preview</span></div><div class="grid" id="cards"></div></section>
+<section id="workspace" class="workspace hidden"><nav class="side" id="roles" aria-label="Demo roles"></nav><div class="panel"><div class="right" style="justify-content:space-between"><div><div class="eyebrow muted">Demo workspace</div><h2 id="roleTitle"></h2></div><button class="secondary" id="home">Role chooser</button></div><p class="muted" id="roleDescription"></p><div class="stats" id="stats"></div><div class="tabs" id="tabs"></div><div id="content"></div></div></section>
+<div class="notice">All names, companies and records are fictional. Changes stay in this browser and do not affect the live portal. No email delivery or real accounts are used in this preview.</div>
+<div class="footer">CareerConnect · Demo workspace <button class="secondary" id="reset" style="float:right">Reset demo data</button></div>
+</main>
+<script>
+const roleInfo=[
+{key:'student',name:'Student',icon:'S',desc:'Browse opportunities and track applications.'},
+{key:'recruiter',name:'Recruiter',icon:'R',desc:'Publish jobs and review applicants.'},
+{key:'officer',name:'Placement officer',icon:'P',desc:'Coordinate campus drives and registrations.'},
+{key:'admin',name:'Administrator',icon:'A',desc:'Explore platform activity and manage sample records.'}];
+const first=['Aarav','Ananya','Arjun','Diya','Ishaan','Kavya','Meera','Neel','Priya','Rohan','Sana','Vikram','Zoya','Dev','Ira'];
+const last=['Sharma','Patel','Rao','Mehta','Singh','Nair','Das','Kapoor','Sen','Joshi','Malik','Bose','Verma','Pillai','Shah','Iyer','Dutta','Sethi','Bhat','Saxena','Gill','Menon','Bhatia','Kale','Ahuja','Ghosh','Reddy','Gupta','Mishra','Roy'];
+const departments=['Computer Science','Electronics','Mechanical','Business'];
+const titles=['Backend Engineer','Product Analyst','Cloud Engineer','Data Engineer','UX Researcher','Software Engineering Intern','Data Science Intern','Business Analyst Intern'];
+const companies=['Northstar Labs','Juniper Works','Bluejay Systems','Copperfield Analytics','Lumen Grove'];
+function initial(){
+ const people=[{id:'A01',role:'admin',name:'Demo Administrator',department:'Administration',active:true}];
+ for(let i=1;i<=2;i++)people.push({id:'O0'+i,role:'officer',name:'Demo Officer '+i,department:'Placement Office',active:true});
+ for(let i=1;i<=5;i++)people.push({id:'R0'+i,role:'recruiter',name:'Demo Recruiter '+i,department:companies[i-1],active:true});
+ for(let i=1;i<=30;i++)people.push({id:'S'+String(i).padStart(2,'0'),role:'student',name:first[(i-1)%15]+' '+last[(i*7)%30],department:departments[(i-1)%4],cgpa:(7+(i%24)/10).toFixed(1),active:true});
+ people.forEach(p=>p.email=p.id.toLowerCase()+'@careerconnect-demo.test');
+ const jobs=titles.map((title,i)=>({id:'J'+(i+1),title,company:companies[i%5],owner:'R0'+(i%5+1),type:i>=5?'Internship':'Full-time'}));
+ const apps=[];for(let i=1;i<=30;i++)for(let j=0;j<2;j++)apps.push({id:'APP'+apps.length,student:'S'+String(i).padStart(2,'0'),job:'J'+((i+j-1)%8+1),status:['Applied','Shortlisted','Interview','Offered'][(i+j-1)%4]});
+ return {people,jobs,apps,drives:[{id:'D1',title:'Campus Technology Drive',company:companies[0],date:'2027-02-15'},{id:'D2',title:'Analytics Placement Drive',company:companies[3],date:'2027-03-10'}],registrations:[]};
+}
+const storage='careerconnect-interactive-demo-v1';let data;try{data=JSON.parse(localStorage.getItem(storage))||initial()}catch{data=initial()}
+let role='',tab='',student='S01',recruiter='R01';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(storage,JSON.stringify(data))}catch{}}
+function person(id){return data.people.find(p=>p.id===id)||{name:id}}
+function job(id){return data.jobs.find(j=>j.id===id)||{title:id}}
+const roleTabs={student:['Opportunities','My applications'],recruiter:['My jobs','Applicants','Post a job'],officer:['Placement drives','Registrations'],admin:['People','All jobs','Activity']};
+function choose(r){role=r;tab=roleTabs[r][0];$('welcome').classList.add('hidden');$('workspace').classList.remove('hidden');render()}
+function renderCards(){
+ $('cards').innerHTML=roleInfo.map(r=>'<article class="card role"><div class="icon">'+r.icon+'</div><h3>'+r.name+'</h3><p class="muted">'+r.desc+'</p><button class="primary" data-role="'+r.key+'">Explore role</button></article>').join('');
+}
+function row(title,sub,action=''){return '<div class="row"><div><strong>'+esc(title)+'</strong><p class="muted">'+esc(sub)+'</p></div><div class="right">'+action+'</div></div>'}
+function action(label,kind,id){return '<button class="secondary" data-action="'+kind+'" data-id="'+esc(id)+'">'+esc(label)+'</button>'}
+function tag(s){return '<span class="tag">'+esc(s)+'</span>'}
+function selectPerson(kind,id){return '<label class="muted">Viewing as <select id="identity">'+data.people.filter(p=>p.role===kind).map(p=>'<option value="'+p.id+'" '+(p.id===id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'}
+function render(){
+ const info=roleInfo.find(r=>r.key===role);
+ $('roleTitle').textContent=info.name+' dashboard';$('roleDescription').textContent=info.desc;
+ $('roles').innerHTML=roleInfo.map(r=>'<button class="'+(r.key===role?'active':'')+'" data-role="'+r.key+'">'+r.name+'</button>').join('');
+ const counts=role==='student'?[[data.jobs.length,'Opportunities'],[data.apps.filter(a=>a.student===student).length,'My applications'],[data.drives.length,'Drives']]:role==='recruiter'?[[data.jobs.filter(j=>j.owner===recruiter).length,'My jobs'],[data.apps.filter(a=>job(a.job).owner===recruiter).length,'Applicants'],[data.people.filter(p=>p.role==='student').length,'Students']]:role==='officer'?[[data.drives.length,'Drives'],[data.registrations.length,'Registrations'],[30,'Students']]:[[data.people.length,'People'],[data.jobs.length,'Jobs'],[data.apps.length,'Applications']];
+ $('stats').innerHTML=counts.map(c=>'<div class="stat"><strong>'+c[0]+'</strong><span class="muted">'+c[1]+'</span></div>').join('');
+ $('tabs').innerHTML=roleTabs[role].map(t=>'<button class="'+(t===tab?'active':'')+'" data-tab="'+esc(t)+'">'+esc(t)+'</button>').join('');
+ let html='';
+ if(role==='student'){
+ html=selectPerson('student',student);
+ if(tab==='Opportunities')html+='<div class="rows">'+data.jobs.map(j=>{let applied=data.apps.some(a=>a.student===student&&a.job===j.id);return row(j.title,j.company+' · '+j.type,applied?tag('Applied'):action('Apply','apply',j.id))}).join('')+'</div>';
+ else html+='<div class="rows">'+data.apps.filter(a=>a.student===student).map(a=>row(job(a.job).title,job(a.job).company,tag(a.status))).join('')+'</div>';
+ }else if(role==='recruiter'){
+ html=selectPerson('recruiter',recruiter);
+ if(tab==='My jobs')html+='<div class="rows">'+data.jobs.filter(j=>j.owner===recruiter).map(j=>row(j.title,j.company,tag(j.type))).join('')+'</div>';
+ if(tab==='Applicants')html+='<div class="rows">'+data.apps.filter(a=>job(a.job).owner===recruiter).map(a=>row(person(a.student).name,job(a.job).title,action('Next stage','advance',a.id)+tag(a.status))).join('')+'</div>';
+ if(tab==='Post a job')html+='<form id="jobForm" class="form"><input name="title" required maxlength="80" placeholder="Job title"><select name="type"><option>Full-time</option><option>Internship</option></select><button class="primary">Publish demo job</button></form>';
+ }else if(role==='officer'){
+ if(tab==='Placement drives')html+='<form id="driveForm" class="form"><input name="title" required maxlength="80" placeholder="Drive title"><input name="date" type="date" required><button class="primary">Add drive</button></form><div class="rows">'+data.drives.map(d=>row(d.title,d.company+' · '+d.date,action('Register student','register',d.id))).join('')+'</div>';
+ else html+='<div class="rows">'+(data.registrations.length?data.registrations.map(r=>row(person(r.student).name,(data.drives.find(d=>d.id===r.drive)||{}).title,tag('Registered'))).join(''):'<p class="empty">Register a sample student from the drives tab.</p>')+'</div>';
+ }else if(role==='admin'){
+ if(tab==='People')html='<div class="rows">'+data.people.map(p=>row(p.name,p.role+' · '+p.department+' · '+(p.email||p.id.toLowerCase()+'@careerconnect-demo.test'),tag(p.active?'Active':'Inactive')+action(p.active?'Deactivate':'Activate','toggle',p.id))).join('')+'</div>';
+ if(tab==='All jobs')html='<div class="rows">'+data.jobs.map(j=>row(j.title,j.company,tag(j.type))).join('')+'</div>';
+ if(tab==='Activity')html='<div class="rows">'+data.apps.map(a=>row(person(a.student).name,job(a.job).title,tag(a.status))).join('')+'</div>';
+ }
+ $('content').innerHTML=html||'<p class="empty">No records yet.</p>';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.role){choose(b.dataset.role);return}
+ if(b.dataset.tab){tab=b.dataset.tab;render();return}
+ if(b.id==='home'){$('welcome').classList.remove('hidden');$('workspace').classList.add('hidden');role='';return}
+ if(b.id==='reset'){data=initial();student='S01';recruiter='R01';save();if(role)render();return}
+ const id=b.dataset.id,kind=b.dataset.action;if(!kind)return;
+ if(kind==='apply'&&!data.apps.some(a=>a.student===student&&a.job===id))data.apps.push({id:'APP'+Date.now(),student,job:id,status:'Applied'});
+ if(kind==='advance'){let a=data.apps.find(x=>x.id===id);let s=['Applied','Shortlisted','Interview','Offered'];if(a)a.status=s[Math.min(s.indexOf(a.status)+1,3)]}
+ if(kind==='toggle'){let p=person(id);p.active=!p.active}
+ if(kind==='register'){let s=data.people.find(p=>p.role==='student'&&!data.registrations.some(r=>r.drive===id&&r.student===p.id));if(s)data.registrations.push({drive:id,student:s.id})}
+ save();render();
+});
+document.addEventListener('change',e=>{if(e.target.id==='identity'){if(role==='student')student=e.target.value;else recruiter=e.target.value;render()}});
+document.addEventListener('submit',e=>{
+ if(!['jobForm','driveForm'].includes(e.target.id))return;e.preventDefault();let f=new FormData(e.target);
+ if(e.target.id==='jobForm')data.jobs.push({id:'J'+Date.now(),title:f.get('title'),type:f.get('type'),owner:recruiter,company:person(recruiter).department});
+ else data.drives.push({id:'D'+Date.now(),title:f.get('title'),date:f.get('date'),company:'Demo campus'});
+ save();tab=e.target.id==='jobForm'?'My jobs':'Placement drives';render();
+});
+renderCards();
+</script>
+</body>
+</html>
