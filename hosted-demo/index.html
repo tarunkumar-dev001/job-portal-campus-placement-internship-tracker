@@ -24,7 +24,7 @@ const roleInfo=[
 {key:'officer',name:'Placement officer',icon:'P',desc:'Coordinate campus drives and registrations.'},
 {key:'admin',name:'Administrator',icon:'A',desc:'Explore platform activity and manage sample records.'}];
 const first=['Aarav','Ananya','Arjun','Diya','Ishaan','Kavya','Meera','Neel','Priya','Rohan','Sana','Vikram','Zoya','Dev','Ira'];
-const last=['Sharma','Patel','Rao','Mehta','Singh','Nair','Das','Kapoor','Sen','Joshi','Malik','Bose','Verma','Pillai','Shah'];
+const last=['Sharma','Patel','Rao','Mehta','Singh','Nair','Das','Kapoor','Sen','Joshi','Malik','Bose','Verma','Pillai','Shah','Iyer','Dutta','Sethi','Bhat','Saxena','Gill','Menon','Bhatia','Kale','Ahuja','Ghosh','Reddy','Gupta','Mishra','Roy'];
 const departments=['Computer Science','Electronics','Mechanical','Business'];
 const titles=['Backend Engineer','Product Analyst','Cloud Engineer','Data Engineer','UX Researcher','Software Engineering Intern','Data Science Intern','Business Analyst Intern'];
 const companies=['Northstar Labs','Juniper Works','Bluejay Systems','Copperfield Analytics','Lumen Grove'];
@@ -32,7 +32,8 @@ function initial(){
  const people=[{id:'A01',role:'admin',name:'Demo Administrator',department:'Administration',active:true}];
  for(let i=1;i<=2;i++)people.push({id:'O0'+i,role:'officer',name:'Demo Officer '+i,department:'Placement Office',active:true});
  for(let i=1;i<=5;i++)people.push({id:'R0'+i,role:'recruiter',name:'Demo Recruiter '+i,department:companies[i-1],active:true});
- for(let i=1;i<=30;i++)people.push({id:'S'+String(i).padStart(2,'0'),role:'student',name:first[(i-1)%15]+' '+last[(i*7)%15],department:departments[(i-1)%4],cgpa:(7+(i%24)/10).toFixed(1),active:true});
+ for(let i=1;i<=30;i++)people.push({id:'S'+String(i).padStart(2,'0'),role:'student',name:first[(i-1)%15]+' '+last[(i*7)%30],department:departments[(i-1)%4],cgpa:(7+(i%24)/10).toFixed(1),active:true});
+ people.forEach(p=>p.email=p.id.toLowerCase()+'@careerconnect-demo.test');
  const jobs=titles.map((title,i)=>({id:'J'+(i+1),title,company:companies[i%5],owner:'R0'+(i%5+1),type:i>=5?'Internship':'Full-time'}));
  const apps=[];for(let i=1;i<=30;i++)for(let j=0;j<2;j++)apps.push({id:'APP'+apps.length,student:'S'+String(i).padStart(2,'0'),job:'J'+((i+j-1)%8+1),status:['Applied','Shortlisted','Interview','Offered'][(i+j-1)%4]});
  return {people,jobs,apps,drives:[{id:'D1',title:'Campus Technology Drive',company:companies[0],date:'2027-02-15'},{id:'D2',title:'Analytics Placement Drive',company:companies[3],date:'2027-03-10'}],registrations:[]};
@@ -74,7 +75,7 @@ function render(){
  if(tab==='Placement drives')html+='<form id="driveForm" class="form"><input name="title" required maxlength="80" placeholder="Drive title"><input name="date" type="date" required><button class="primary">Add drive</button></form><div class="rows">'+data.drives.map(d=>row(d.title,d.company+' · '+d.date,action('Register student','register',d.id))).join('')+'</div>';
  else html+='<div class="rows">'+(data.registrations.length?data.registrations.map(r=>row(person(r.student).name,(data.drives.find(d=>d.id===r.drive)||{}).title,tag('Registered'))).join(''):'<p class="empty">Register a sample student from the drives tab.</p>')+'</div>';
  }else if(role==='admin'){
- if(tab==='People')html='<div class="rows">'+data.people.map(p=>row(p.name,p.role+' · '+p.department,tag(p.active?'Active':'Inactive')+action(p.active?'Deactivate':'Activate','toggle',p.id))).join('')+'</div>';
+ if(tab==='People')html='<div class="rows">'+data.people.map(p=>row(p.name,p.role+' · '+p.department+' · '+(p.email||p.id.toLowerCase()+'@careerconnect-demo.test'),tag(p.active?'Active':'Inactive')+action(p.active?'Deactivate':'Activate','toggle',p.id))).join('')+'</div>';
  if(tab==='All jobs')html='<div class="rows">'+data.jobs.map(j=>row(j.title,j.company,tag(j.type))).join('')+'</div>';
  if(tab==='Activity')html='<div class="rows">'+data.apps.map(a=>row(person(a.student).name,job(a.job).title,tag(a.status))).join('')+'</div>';
  }
