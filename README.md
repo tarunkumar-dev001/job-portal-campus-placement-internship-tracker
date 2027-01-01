@@ -1,84 +1,93 @@
 # CareerConnect
 
-CareerConnect is a full-stack job portal and campus-placement tracker for students, recruiters, placement officers, and administrators. It supports job discovery and applications, interview and offer workflows, placement drives, notifications, dashboards, and email-based account verification.
+A campus placement and job portal built with Spring Boot, React and MySQL-compatible storage. Students, recruiters, placement officers and administrators have dedicated workflows.
 
-## Technology stack
+## Live project
 
-- Java 21, Spring Boot 3.5.7, Spring Security, JWT, JPA/Hibernate, Flyway, MySQL
-- React 19, Vite, Tailwind CSS, React Router, Axios
-- Playwright for browser and full-stack end-to-end tests
-- MySQL/TiDB-compatible persistence and H2 for isolated test/demo environments
+| Link | Description |
+| --- | --- |
+| [CareerConnect portal](https://careerconnect-job-portal-frontend.onrender.com) | Main React portal |
+| [Interactive demo](https://careerconnect-job-portal-frontend.onrender.com/demo/index.html) | Explore fictional role dashboards without signing in |
+| [API health](https://careerconnect-job-portal-api.onrender.com/api/health) | Backend health endpoint |
 
-## Role features
+The interactive demo is bundled with the frontend. Its sample records and changes stay in the browser. It does not create real accounts, send email or write to the backend database.
 
-- **Student:** Build a profile, search and save jobs or internships, apply to opportunities, track applications, schedule interviews, and review offers.
-- **Recruiter:** Publish jobs, review applicants, shortlist or reject applications, manage interviews, and issue offers.
-- **Placement officer:** Create placement drives, manage student registrations and selections, and monitor placement activity.
-- **Admin:** Manage platform users and companies and review audit activity.
-- Roles: `STUDENT`, `RECRUITER`, `PLACEMENT_OFFICER`, `ADMIN`
+## Features
 
-## Local development
+- **Students** — Browse opportunities, apply to jobs and track applications, interviews and offers.
+- **Recruiters** — Publish jobs, review applicants and manage interviews and offers.
+- **Placement officers** — Organize campus drives and track registrations and selections.
+- **Administrators** — Manage platform users and companies and review activity.
 
-1. Install Java 21, Node.js/npm, and MySQL 8.
-2. Create a dedicated local database and user. Do not use production credentials.
-3. Copy `.env.example` to `.env` and set database credentials, a unique random `JWT_SECRET`, and `RESUME_STORAGE_PATH`. In normal configuration, Spring Boot does not automatically load the root `.env`; export these variables in the shell or your IDE run configuration. The opt-in Spring `demo` profile is an exception: `application-demo.properties` explicitly imports the root `.env`.
-4. Start the API with `.\mvnw.cmd spring-boot:run` from the repository root.
-5. In `frontend`, run `npm ci`, set `VITE_API_BASE_URL=http://localhost:8080/api` in `.env.local`, then run `npm run dev`.
+## Technology
 
-The application requires a configured database and secret; it intentionally has no default database password or JWT signing key. New accounts must verify their email before login or protected API access. Flyway owns schema changes and Hibernate validates mappings by default.
+- **Frontend:** React, Vite, React Router and Axios
+- **Backend:** Java 21, Spring Boot, Spring Data JPA and Flyway
+- **Database:** MySQL-compatible database, including TiDB Cloud
+- **Email:** Mailjet transactional email
+- **Hosting:** Render web service and static site
 
-Verification and password-reset links are sent through Mailjet's HTTPS API by the `prod` profile. Configure Mailjet API credentials, sender identity, and HTTPS frontend URLs as documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); production startup fails fast if any required setting is missing. Mail errors return a generic service-unavailable response and do not expose provider details or tokens. The `e2e` profile uses only its isolated synthetic mailbox.
+## Repository layout
 
-## Quick demo (local)
-
-The demo profile is opt-in, isolated to H2, and uses synthetic accounts. Set a demo-only password in the shell, then start the backend:
-
-```powershell
-$env:SPRING_PROFILES_ACTIVE = 'demo'
-$env:APP_DEMO_SEED_ENABLED = 'true'
-$env:DEMO_PASSWORD = '<set-your-own-demo-password>'
-.\mvnw.cmd -Pdemo spring-boot:run
+```text
+frontend/          React application and browser-local demo
+  src/             Pages, components and application code
+  public/demo/     Interactive demo preview
+src/main/          Spring Boot application and database migrations
+src/test/          Backend tests
+docker/            Container startup files
+docs/              Deployment documentation
+Dockerfile         Backend container build
+render.yaml        Render Blueprint
 ```
 
-The demo password is not stored in the project; it must meet the application's configured length and is used for all seeded demo accounts.
+## Run locally
 
-Demo account emails:
+Install Java 21, Node.js with npm, and a MySQL-compatible database for the full application. Configure the backend for your local database and email environment before starting it. See the [deployment guide](docs/DEPLOYMENT.md) for the project's configuration reference.
 
-- `admin@careerconnect-demo.test`
-- `officer1@careerconnect-demo.test`
-- `officer2@careerconnect-demo.test`
-- `recruiter1@careerconnect-demo.test` through `recruiter5@careerconnect-demo.test`
-- `student1@careerconnect-demo.test` through `student30@careerconnect-demo.test`
+From the repository root, start the backend in one terminal.
 
-The `demo` profile cannot run with `prod`. Production activation and demo seeding are rejected by the environment safety guards.
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-## Verification commands
+Start the frontend in another terminal.
 
-From the repository root:
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Set the frontend's `VITE_API_BASE_URL` to the address of your local API, such as `http://localhost:8080/api`, before starting Vite. The interactive preview is available at `/demo/index.html` without a backend.
+
+## Build and test
 
 ```powershell
 .\mvnw.cmd clean test
-.\mvnw.cmd verify
-Push-Location frontend
-npm.cmd ci
-npm.cmd run build
-npm.cmd run test:e2e
-npm.cmd run test:e2e:fullstack
-Pop-Location
 ```
 
-The fixture Playwright tests mock API responses. The separate full-stack suite starts the real API and frontend against isolated H2. Real MySQL validation is separate; the Phase 8 suite was run against a temporary MySQL 8.0.41 instance and is documented in [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
+```powershell
+cd frontend
+npm ci
+npm run build
+npm run test:e2e
+```
+
+The browser tests use fixtures by default. The repository also provides `npm run test:e2e:fullstack` for its separate full-stack test setup.
 
 ## Deployment
 
-The current live frontend is https://job-portal-campus-placement-internshi.netlify.app. For a separate free Render deployment of both the backend and frontend, use the root `render.yaml` Blueprint. Both services are pinned to this GitHub repository's `main` branch; the frontend builds from `frontend/`, while the API builds from the repository root. It expects an existing TiDB Cloud MySQL-compatible database and Render secrets; it does not provision a database. Render Free services sleep when idle, and backend resume uploads are ephemeral and can be lost. Do not use the free setup for data that must persist.
+The root [Render Blueprint](render.yaml) describes the backend and frontend services. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the database, email and deployment requirements.
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Render Blueprint setup, production database migration gate, required secrets, and smoke checks.
+Render's free web service may sleep when idle. Files stored on its local filesystem can be lost when the service restarts. Use fictional data for demonstrations and avoid relying on local uploads for permanent storage.
 
-## Current readiness
+## Demo data
 
-The live frontend URL above is associated with the existing deployment. The Render workspace currently contains services linked to the separate `tarunkumar-dev001/Campus-Placement-System` repository, not this repository; its backend runs Python. This repository's Render Blueprint defines a separate Java API and React frontend, but it has not yet been deployed. The target database's applied Flyway history and schema remain unknown, so compatibility cannot be established from the current worktree alone. Phase 8 verified fresh V1–V5 migration and a synthetic V2-to-V5 upgrade on disposable MySQL 8.0.41, but that cannot establish compatibility with an unknown deployed history. No database outside that disposable instance was accessed. Mailjet sender/API setup, instance-local rate limiting, browser-local token storage, and ephemeral free-tier resume storage remain operational/security considerations. **Production readiness is not established.** See [PROJECT_AUDIT.md](PROJECT_AUDIT.md) for evidence and owner actions.
+The preview contains 30 students, 5 recruiters, 2 placement officers, 1 administrator, 8 jobs and 60 applications. Use **Explore role** to switch dashboards and **Reset demo data** to restore the browser's sample records.
+
+These are preview identities. The live login page requires accounts created in the actual application database; preview identities have no working login passwords.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)
